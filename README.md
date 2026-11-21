@@ -41,7 +41,7 @@ The system includes the following logical modules:
 
 Features:
 - Automatic admin initialization
-- Password hashing using djb2 algorithm
+- Password hashing using the djb2 algorithm (a simple teaching hash, not secure for real credentials)
 - Secure binary credential verification
 - No plaintext password storage
 
@@ -223,6 +223,14 @@ gcc university_management_system.c -o university -lm
 ```bash
 ./university
 ```
+
+On macOS, `-lm` is optional. The program creates its `.dat` data files and the default admin account on first run.
+
+---
+
+## 📄 Project Report
+
+Design and feature walkthrough: [docs/UMS-project-report.pdf](docs/UMS-project-report.pdf)
 
 ---
 
