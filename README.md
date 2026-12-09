@@ -1,13 +1,15 @@
-# 🎓 University Academic & Research Management System (UARMS)
+# University Academic & Research Management System (UARMS)
 
-## 📌 Overview
+[![CI](https://github.com/SameeulKhondokerJisan/university-academic-research-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/SameeulKhondokerJisan/university-academic-research-management-system/actions/workflows/ci.yml)
+
+## Overview
 The University Academic & Research Management System (UARMS) is a structured academic enterprise simulation platform developed entirely in ANSI C.
 
 The system models centralized university operations using deterministic structured programming and binary file-based persistence without relying on external databases.
 
 ---
 
-## 🚀 Features
+## Features
 
 - Secure administrator authentication
 - Student record management
@@ -21,7 +23,7 @@ The system models centralized university operations using deterministic structur
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 The system includes the following logical modules:
 
@@ -37,11 +39,11 @@ The system includes the following logical modules:
 
 ---
 
-## 🔐 Authentication System
+## Authentication System
 
 Features:
 - Automatic admin initialization
-- Password hashing using the djb2 algorithm (a simple teaching hash, not secure for real credentials)
+- Password hashing using the djb2 algorithm (a simple teaching hash, not secure for real credentials; change the default password before using real data)
 - Secure binary credential verification
 - No plaintext password storage
 
@@ -53,9 +55,9 @@ Password: admin123
 
 ---
 
-# 📚 Modules
+# Modules
 
-## 👨‍🎓 Student Management
+## Student Management
 
 Stores:
 - Student ID
@@ -74,7 +76,7 @@ students.dat
 
 ---
 
-## 👨‍🏫 Faculty Management
+## Faculty Management
 
 Stores:
 - Faculty ID
@@ -93,7 +95,7 @@ faculty.dat
 
 ---
 
-## 📖 Course Management
+## Course Management
 
 Stores:
 - Course ID
@@ -111,7 +113,7 @@ courses.dat
 
 ---
 
-## 📝 Enrollment Module
+## Enrollment Module
 
 Stores:
 - Student ID
@@ -129,7 +131,7 @@ enrollments.dat
 
 ---
 
-## 🔬 Research Management
+## Research Management
 
 Stores:
 - Research ID
@@ -147,7 +149,7 @@ research.dat
 
 ---
 
-## 📊 Grade Analytics Engine
+## Grade Analytics Engine
 
 Performs statistical analysis on student grades.
 
@@ -170,7 +172,7 @@ Purpose:
 
 ---
 
-## 🧾 Audit Logging
+## Audit Logging
 
 All major system activities are recorded in:
 
@@ -192,7 +194,7 @@ Each log entry contains timestamp metadata.
 
 ---
 
-## 💾 Data Storage Design
+## Data Storage Design
 
 | File | Purpose |
 |------|----------|
@@ -212,29 +214,29 @@ Each log entry contains timestamp metadata.
 
 ---
 
-## ⚙️ Compilation & Execution
+## Build and run
 
-### Compile
+Needs a C compiler (gcc or clang) and make.
+
 ```bash
-gcc university_management_system.c -o university -lm
+make            # builds ./university_management_system with -std=c11 -Wall -Wextra -Wpedantic
+./university_management_system
+make test       # smoke test: wrong password, invalid menu input, normal exit, CRLF input, overlong entry
 ```
 
-### Run
-```bash
-./university
-```
+Without make: `gcc -std=c11 -O2 university_management_system.c -o university_management_system -lm`. The program creates its `.dat` data files and its log file on first run.
 
-On macOS, `-lm` is optional. The program creates its `.dat` data files and the default admin account on first run.
+Every entry is read as a whole line and checked, so typing a letter where a number is expected asks again instead of looping forever. An entry longer than its field is refused and asked for again instead of being cut short, and input with Windows line endings works. GitHub Actions builds the program with gcc and clang, with warnings treated as errors, and runs the smoke test on every push and pull request.
 
 ---
 
-## 📄 Project Report
+## Project Report
 
 Design and feature walkthrough: [docs/UMS-project-report.pdf](docs/UMS-project-report.pdf)
 
 ---
 
-## 🛠️ Engineering Highlights
+## Engineering Highlights
 
 - ANSI C structured programming
 - Academic workflow abstraction
@@ -246,7 +248,7 @@ Design and feature walkthrough: [docs/UMS-project-report.pdf](docs/UMS-project-r
 
 ---
 
-## 🎯 Project Significance
+## Project Significance
 
 UARMS demonstrates the implementation of a centralized academic management system using low-level systems programming.
 
@@ -259,7 +261,7 @@ It reflects:
 
 ---
 
-## 📌 Conclusion
+## Conclusion
 
 The University Academic & Research Management System (UARMS) is a complete academic enterprise simulation platform implemented in pure ANSI C.
 

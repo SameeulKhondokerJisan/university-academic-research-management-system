@@ -1,8 +1,82 @@
 #include <stdio.h>
+#include <limits.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <math.h>
+
+
+/* ===================== INPUT HELPERS ===================== */
+/* Every read takes one whole line, so a wrong entry cannot leave text behind for the next prompt.
+   A line longer than the field is refused and asked for again, never cut short and saved.
+   Windows line endings (\r\n) are accepted. At the end of input (Ctrl+D, or a closed pipe)
+   the program exits instead of looping. */
+
+static void read_line(char *buf, size_t size) {
+    for (;;) {
+        if (!fgets(buf, (int)size, stdin)) {
+            printf("\n");
+            exit(EXIT_SUCCESS);
+        }
+        size_t len = strcspn(buf, "\n");
+        int too_long = 0;
+        if (buf[len] == '\n') {
+            buf[len] = '\0';
+        } else {
+            /* The buffer filled up: the line fits only if its end comes next. */
+            int c = getchar();
+            if (c == '\r') {
+                c = getchar();
+            }
+            if (c != '\n' && c != EOF) {
+                too_long = 1;
+                while ((c = getchar()) != '\n' && c != EOF) {
+                }
+            }
+        }
+        len = strlen(buf);
+        if (len > 0 && buf[len - 1] == '\r') {
+            buf[len - 1] = '\0';
+        }
+        if (!too_long) {
+            return;
+        }
+        printf("Too long (at most %lu characters). Try again: ", (unsigned long)(size - 1));
+    }
+}
+
+static void read_int(int *out) {
+    char buf[64];
+    for (;;) {
+        char *end;
+        read_line(buf, sizeof(buf));
+        errno = 0;
+        long v = strtol(buf, &end, 10);
+        while (*end == ' ' || *end == '\t') end++;
+        if (end != buf && *end == '\0' && errno == 0 && v >= INT_MIN && v <= INT_MAX) {
+            *out = (int)v;
+            return;
+        }
+        printf("Please enter a whole number: ");
+    }
+}
+
+static void read_float(float *out) {
+    char buf[64];
+    for (;;) {
+        char *end;
+        read_line(buf, sizeof(buf));
+        errno = 0;
+        float v = strtof(buf, &end);
+        while (*end == ' ' || *end == '\t') end++;
+        if (end != buf && *end == '\0' && errno == 0) {
+            *out = v;
+            return;
+        }
+        printf("Please enter a number: ");
+    }
+}
 
 /* =========================================================
    UNIVERSITY ACADEMIC & RESEARCH MANAGEMENT SYSTEM
@@ -70,25 +144,33 @@ void logActivity(const char *msg) {
 
 /* ===================== AUTH ===================== */
 
-void initializeAdmin() {
+void initializeAdmin(void) {
     FILE *fp = fopen("university_users.dat", "rb");
     if (fp) { fclose(fp); return; }
 
     fp = fopen("university_users.dat", "wb");
+
+    if (!fp) {
+
+        perror("Cannot create university_users.dat");
+
+        exit(EXIT_FAILURE);
+
+    }
     User admin = {1, "admin", hashPassword("admin123")};
     fwrite(&admin, sizeof(User), 1, fp);
     fclose(fp);
 }
 
-int login() {
+int login(void) {
     char username[30], password[30];
     unsigned long hash;
     User u;
 
     printf("Username: ");
-    scanf("%s", username);
+    read_line(username, sizeof(username));
     printf("Password: ");
-    scanf("%s", password);
+    read_line(password, sizeof(password));
 
     hash = hashPassword(password);
 
@@ -110,22 +192,22 @@ int login() {
 
 /* ===================== STUDENT ===================== */
 
-void addStudent() {
+void addStudent(void) {
     FILE *fp = fopen("students.dat", "ab");
     if (!fp) return;
 
     Student s;
-    printf("Student ID: "); scanf("%d", &s.id);
-    printf("Name: "); scanf(" %[^\n]", s.name);
-    printf("Department: "); scanf(" %[^\n]", s.department);
-    printf("CGPA: "); scanf("%f", &s.cgpa);
+    printf("Student ID: "); read_int(&s.id);
+    printf("Name: "); read_line(s.name, sizeof(s.name));
+    printf("Department: "); read_line(s.department, sizeof(s.department));
+    printf("CGPA: "); read_float(&s.cgpa);
 
     fwrite(&s, sizeof(Student), 1, fp);
     fclose(fp);
     logActivity("Student added.");
 }
 
-void viewStudents() {
+void viewStudents(void) {
     FILE *fp = fopen("students.dat", "rb");
     if (!fp) return;
 
@@ -140,22 +222,22 @@ void viewStudents() {
 
 /* ===================== FACULTY ===================== */
 
-void addFaculty() {
+void addFaculty(void) {
     FILE *fp = fopen("faculty.dat", "ab");
     if (!fp) return;
 
     Faculty f;
-    printf("Faculty ID: "); scanf("%d", &f.id);
-    printf("Name: "); scanf(" %[^\n]", f.name);
-    printf("Department: "); scanf(" %[^\n]", f.department);
-    printf("Salary: "); scanf("%f", &f.salary);
+    printf("Faculty ID: "); read_int(&f.id);
+    printf("Name: "); read_line(f.name, sizeof(f.name));
+    printf("Department: "); read_line(f.department, sizeof(f.department));
+    printf("Salary: "); read_float(&f.salary);
 
     fwrite(&f, sizeof(Faculty), 1, fp);
     fclose(fp);
     logActivity("Faculty added.");
 }
 
-void viewFaculty() {
+void viewFaculty(void) {
     FILE *fp = fopen("faculty.dat", "rb");
     if (!fp) return;
 
@@ -170,21 +252,21 @@ void viewFaculty() {
 
 /* ===================== COURSE ===================== */
 
-void addCourse() {
+void addCourse(void) {
     FILE *fp = fopen("courses.dat", "ab");
     if (!fp) return;
 
     Course c;
-    printf("Course ID: "); scanf("%d", &c.id);
-    printf("Course Name: "); scanf(" %[^\n]", c.course_name);
-    printf("Credit: "); scanf("%d", &c.credit);
+    printf("Course ID: "); read_int(&c.id);
+    printf("Course Name: "); read_line(c.course_name, sizeof(c.course_name));
+    printf("Credit: "); read_int(&c.credit);
 
     fwrite(&c, sizeof(Course), 1, fp);
     fclose(fp);
     logActivity("Course added.");
 }
 
-void viewCourses() {
+void viewCourses(void) {
     FILE *fp = fopen("courses.dat", "rb");
     if (!fp) return;
 
@@ -199,14 +281,14 @@ void viewCourses() {
 
 /* ===================== ENROLLMENT ===================== */
 
-void enrollStudent() {
+void enrollStudent(void) {
     FILE *fp = fopen("enrollments.dat", "ab");
     if (!fp) return;
 
     Enrollment e;
-    printf("Student ID: "); scanf("%d", &e.student_id);
-    printf("Course ID: "); scanf("%d", &e.course_id);
-    printf("Grade: "); scanf("%f", &e.grade);
+    printf("Student ID: "); read_int(&e.student_id);
+    printf("Course ID: "); read_int(&e.course_id);
+    printf("Grade: "); read_float(&e.grade);
 
     fwrite(&e, sizeof(Enrollment), 1, fp);
     fclose(fp);
@@ -215,15 +297,15 @@ void enrollStudent() {
 
 /* ===================== RESEARCH ===================== */
 
-void addResearch() {
+void addResearch(void) {
     FILE *fp = fopen("research.dat", "ab");
     if (!fp) return;
 
     Research r;
-    printf("Research ID: "); scanf("%d", &r.id);
-    printf("Title: "); scanf(" %[^\n]", r.title);
-    printf("Researcher: "); scanf(" %[^\n]", r.researcher);
-    printf("Domain: "); scanf(" %[^\n]", r.domain);
+    printf("Research ID: "); read_int(&r.id);
+    printf("Title: "); read_line(r.title, sizeof(r.title));
+    printf("Researcher: "); read_line(r.researcher, sizeof(r.researcher));
+    printf("Domain: "); read_line(r.domain, sizeof(r.domain));
 
     fwrite(&r, sizeof(Research), 1, fp);
     fclose(fp);
@@ -232,7 +314,7 @@ void addResearch() {
 
 /* ===================== ANALYTICS ===================== */
 
-void gradeAnalytics() {
+void gradeAnalytics(void) {
     FILE *fp = fopen("enrollments.dat", "rb");
     if (!fp) return;
 
@@ -272,7 +354,7 @@ void gradeAnalytics() {
 
 /* ===================== MAIN ===================== */
 
-int main() {
+int main(void) {
     initializeAdmin();
 
     printf("=== UNIVERSITY MANAGEMENT SYSTEM ===\n");
@@ -293,7 +375,7 @@ int main() {
         printf("9.Grade Analytics\n");
         printf("10.Exit\n");
         printf("Choice: ");
-        scanf("%d", &choice);
+        read_int(&choice);
 
         switch (choice) {
             case 1: addStudent(); break;
